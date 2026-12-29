@@ -2,7 +2,7 @@
  * All CSS of the UI, injected once as a <style> tag. Every class is prefixed `pt-`. Theme it with the CSS variables
  * on `.pt-root` (light by default, dark when `data-theme="dark"` or when `theme="auto"` and the OS prefers dark).
  */
-export const STYLE_ID = 'pinthread-styles';
+export const STYLE_ID = 'threads-styles';
 
 const LIGHT = `--pt-accent:#3b5fe0;--pt-accent-fg:#fff;--pt-bg:#fff;--pt-bg-soft:#fafafc;--pt-fg:#16161d;--pt-muted:#6b6b78;--pt-border:#e3e3ea;
 --pt-ok:#14683f;--pt-ok-bg:#e7f4ec;--pt-shadow:0 24px 64px rgba(21,21,28,.24);--pt-pin-ring:#fff;--pt-code-bg:#16161d;--pt-code-fg:#d6d6e2;--pt-input-border:#d3d3dc;`;

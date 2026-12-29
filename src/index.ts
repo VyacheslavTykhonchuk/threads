@@ -1,5 +1,7 @@
-export { PinThreadLayer } from './react/PinThreadLayer';
-export type { PinThreadLayerProps } from './react/PinThreadLayer';
+export { ThreadsLayer } from './react/ThreadsLayer';
+export type { ThreadsLayerProps } from './react/ThreadsLayer';
+/** @deprecated Renamed to `ThreadsLayer`. */
+export { ThreadsLayer as PinThreadLayer } from './react/ThreadsLayer';
 export { createRestAdapter, RestError } from './adapters/rest';
 export type { RestAdapterOptions } from './adapters/rest';
 export {

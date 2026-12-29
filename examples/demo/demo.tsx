@@ -1,7 +1,7 @@
-// A neutral demo of pinthread with an in-memory storage (nothing leaves the browser). Query: ?theme=dark|light, ?mode=full|minimised, ?open=<n>.
+// A neutral demo of Threads with an in-memory storage (nothing leaves the browser). Query: ?theme=dark|light, ?mode=full|minimised, ?open=<n>.
 import * as Dialog from '@radix-ui/react-dialog';
 import { createRoot } from 'react-dom/client';
-import { PinThreadLayer } from '../../src';
+import { ThreadsLayer } from '../../src';
 import type { CreateThreadInput, PinComment, PinThread, PinUser, StorageAdapter } from '../../src';
 
 const params = new URLSearchParams(location.search);
@@ -9,7 +9,7 @@ const theme = params.get('theme') === 'dark' ? 'dark' : 'light';
 if (theme === 'dark') document.body.classList.add('dark');
 if (params.get('mode')) {
   localStorage.setItem(
-    'pinthread:dock',
+    'threads:dock',
     JSON.stringify({
       mode: params.get('mode'),
       corner: 'bottom-center',
@@ -218,8 +218,8 @@ function DetailsSheet() {
 createRoot(document.body.appendChild(document.createElement('div'))).render(<DetailsSheet />);
 
 const storage = new MemoryStorage();
-createRoot(document.getElementById('pinthread-demo')!).render(
-  <PinThreadLayer
+createRoot(document.getElementById('threads-demo')!).render(
+  <ThreadsLayer
     pageKey={location.pathname}
     storage={storage}
     identity={{ getUser: () => ada }}

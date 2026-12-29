@@ -4,8 +4,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { openDb } from '../src/db.ts';
 import { createHandler } from '../src/handler.ts';
 
-const ALICE = { 'x-pinthread-user-id': 'u-alice', 'x-pinthread-user-name': 'Alice' };
-const BOB = { 'x-pinthread-user-id': 'u-bob', 'x-pinthread-user-name': 'Bob' };
+const ALICE = { 'x-threads-user-id': 'u-alice', 'x-threads-user-name': 'Alice' };
+const BOB = { 'x-threads-user-id': 'u-bob', 'x-threads-user-name': 'Bob' };
 const ANCHOR = { selector: '#hero', offsetX: 0.5, offsetY: 0.25, pageX: 120, pageY: 340 };
 
 let server: Server;
@@ -45,7 +45,7 @@ async function call(
 const create = (pageKey: string, body = 'First') =>
   call('POST', '/threads', { user: ALICE, body: { pageKey, anchor: ANCHOR, body } });
 
-describe('pinthread example server', () => {
+describe('threads example server', () => {
   it('reports health', async () => {
     expect(await call('GET', '/health')).toEqual({ status: 200, json: { ok: true } });
   });
@@ -221,6 +221,6 @@ describe('pinthread example server', () => {
     expect(res.status).toBe(204);
     expect(res.headers.get('access-control-allow-origin')).toBe('*');
     expect(res.headers.get('access-control-allow-methods')).toContain('PATCH');
-    expect(res.headers.get('access-control-allow-headers')).toContain('x-pinthread-user-id');
+    expect(res.headers.get('access-control-allow-headers')).toContain('x-threads-user-id');
   });
 });

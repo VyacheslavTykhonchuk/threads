@@ -23,7 +23,7 @@ export interface WebhookOptions {
    * and egress-filter the server. Redirects are not followed.
    */
   readonly url: string;
-  /** When set, every request carries `x-pinthread-signature: sha256=<hex hmac of the raw body>`. */
+  /** When set, every request carries `x-threads-signature: sha256=<hex hmac of the raw body>`. */
   readonly secret?: string;
   readonly fetch?: typeof fetch;
   readonly timers?: WebhookTimers;
@@ -73,7 +73,7 @@ export function createWebhookDispatcher(options: WebhookOptions): WebhookDispatc
   const baseDelay = options.baseDelayMs ?? DEFAULT_BASE_DELAY_MS;
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const maxQueue = options.maxQueue ?? DEFAULT_MAX_QUEUE;
-  const report = options.onError ?? ((m: string) => console.error(`pinthread webhook: ${m}`));
+  const report = options.onError ?? ((m: string) => console.error(`threads webhook: ${m}`));
   const pending = new Set<Promise<void>>();
 
   const sleep = (ms: number): Promise<void> =>
@@ -119,9 +119,9 @@ export function createWebhookDispatcher(options: WebhookOptions): WebhookDispatc
     const rawBody = JSON.stringify(payload);
     const headers: Record<string, string> = {
       'content-type': 'application/json',
-      'x-pinthread-event': payload.event,
+      'x-threads-event': payload.event,
     };
-    if (options.secret) headers['x-pinthread-signature'] = signBody(options.secret, rawBody);
+    if (options.secret) headers['x-threads-signature'] = signBody(options.secret, rawBody);
     for (let tryNo = 0; tryNo <= maxRetries; tryNo += 1) {
       if (await attempt(rawBody, headers)) return;
       if (tryNo < maxRetries) await sleep(baseDelay * 2 ** tryNo);

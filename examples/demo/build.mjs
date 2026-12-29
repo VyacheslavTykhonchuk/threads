@@ -1,4 +1,4 @@
-// Bundles the demo (react + pinthread source) into examples/demo/dist/demo.js with esbuild.
+// Bundles the demo (react + threads source) into examples/demo/dist/demo.js with esbuild.
 import { build } from 'esbuild';
 await build({
   entryPoints: ['examples/demo/demo.tsx'],

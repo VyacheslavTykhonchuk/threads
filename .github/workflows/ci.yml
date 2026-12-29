@@ -19,8 +19,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
-      - run: pnpm --filter pinthread-example-server typecheck
-      - run: pnpm --filter pinthread-example-server test
+      - run: pnpm --filter threads-example-server typecheck
+      - run: pnpm --filter threads-example-server test
   leaks:
     runs-on: ubuntu-latest
     steps:

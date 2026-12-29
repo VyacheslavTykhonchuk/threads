@@ -21,8 +21,8 @@ describe('tools', () => {
     expect(url).toBe(`${BASE}/agent/threads?status=open`);
     expect(init.method).toBe('GET');
     expect(headers['Authorization']).toBe('Bearer secret-token');
-    expect(headers['x-pinthread-agent-id']).toBe('agent-1');
-    expect(headers['x-pinthread-agent-name']).toBe('Fixer');
+    expect(headers['x-threads-agent-id']).toBe('agent-1');
+    expect(headers['x-threads-agent-name']).toBe('Fixer');
     const parsed = JSON.parse(result.text);
     expect(parsed.count).toBe(1);
     expect(parsed.threads[0]).toEqual({
@@ -144,15 +144,15 @@ describe('error mapping', () => {
     const { call } = await connect({ status, body: { error: message } });
     const result = await call('claim_thread', { threadId: 't1' });
     expect(result.isError).toBe(true);
-    expect(result.text).toBe(`pinthread server error ${status}: ${message}`);
+    expect(result.text).toBe(`threads server error ${status}: ${message}`);
     expect(result.text).not.toContain('    at ');
   });
 
   it('handles non-JSON error bodies and network failures', async () => {
     const { mcp } = await connect({ body: {} });
     expect(mcp).toBeDefined();
-    const { createPinthreadClient } = await import('../src/client.js');
-    const client = createPinthreadClient({
+    const { createThreadsClient } = await import('../src/client.js');
+    const client = createThreadsClient({
       baseUrl: BASE,
       token: 't',
       agentId: 'a',

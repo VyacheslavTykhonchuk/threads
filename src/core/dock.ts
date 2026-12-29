@@ -47,7 +47,7 @@ export const DEFAULT_DOCK_STATE: DockState = {
   corner: 'bottom-center',
   minimisedCorner: 'bottom-right',
 };
-export const DEFAULT_DOCK_STORAGE_KEY = 'pinthread:dock';
+export const DEFAULT_DOCK_STORAGE_KEY = 'threads:dock';
 export const DOCK_MARGIN = 24;
 export const DRAG_THRESHOLD_PX = 4;
 

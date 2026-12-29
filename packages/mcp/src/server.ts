@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
-import { PinthreadApiError, type PinthreadClient } from './client.js';
+import { ThreadsApiError, type ThreadsClient } from './client.js';
 import { threadToMarkdown } from './markdown.js';
 import { ARTIFACT_KINDS, type PinThread } from './types.js';
 
@@ -29,9 +29,9 @@ function json(value: unknown): CallToolResult {
 
 function failure(error: unknown): CallToolResult {
   const message =
-    error instanceof PinthreadApiError
+    error instanceof ThreadsApiError
       ? error.status > 0
-        ? `pinthread server error ${error.status}: ${error.message}`
+        ? `threads server error ${error.status}: ${error.message}`
         : error.message
       : `Unexpected error: ${error instanceof Error ? error.message : String(error)}`;
   return { isError: true, content: [{ type: 'text', text: message }] };
@@ -58,14 +58,14 @@ function summarize(thread: PinThread): Record<string, unknown> {
   };
 }
 
-export function createServer(client: PinthreadClient, version = '0.1.0'): McpServer {
-  const server = new McpServer({ name: 'pinthread', version });
+export function createServer(client: ThreadsClient, version = '0.1.0'): McpServer {
+  const server = new McpServer({ name: 'threads-comments', version });
 
   server.registerTool(
     'list_threads',
     {
       description:
-        'List pinthread comment threads that humans pinned on a web page. Returns a compact list; call get_thread for the full context of one. Defaults to open threads.',
+        'List comment threads that humans pinned on a web page. Returns a compact list; call get_thread for the full context of one. Defaults to open threads.',
       inputSchema: {
         status: z.array(z.enum(STATUS_VALUES)).optional().describe("Default ['open']"),
         pageKey: z.string().optional().describe('Only threads of this page'),

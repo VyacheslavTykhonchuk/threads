@@ -34,13 +34,13 @@ const STATUS_LABEL: Readonly<Record<Status, string>> = {
 };
 
 export interface HandlerOptions {
-  /** Route prefix, e.g. '/api/pinthread'. Default: none. */
+  /** Route prefix, e.g. '/api/threads'. Default: none. */
   readonly prefix?: string;
   /** Value of Access-Control-Allow-Origin. Default '*' (demo). */
   readonly origin?: string;
-  /** Bearer token for /agent. Default: env PINTHREAD_AGENT_TOKEN. Unset or empty: the agent API answers 404. */
+  /** Bearer token for /agent. Default: env THREADS_AGENT_TOKEN. Unset or empty: the agent API answers 404. */
   readonly agentToken?: string;
-  /** Webhook sink. Default: built from env PINTHREAD_WEBHOOK_URL / PINTHREAD_WEBHOOK_SECRET when set. */
+  /** Webhook sink. Default: built from env THREADS_WEBHOOK_URL / THREADS_WEBHOOK_SECRET when set. */
   readonly webhook?: WebhookDispatcher;
   /** Clock in epoch ms (tests). */
   readonly now?: () => number;
@@ -71,8 +71,8 @@ function header(req: IncomingMessage, name: string): string | undefined {
  * (session cookie, JWT, ...) before exposing this server to anyone.
  */
 function readActor(req: IncomingMessage): Actor | null {
-  const id = header(req, 'x-pinthread-user-id')?.trim();
-  const name = header(req, 'x-pinthread-user-name')?.trim();
+  const id = header(req, 'x-threads-user-id')?.trim();
+  const name = header(req, 'x-threads-user-name')?.trim();
   if (!id || !name) return null;
   if (id.length > MAX_USER_FIELD_CHARS || name.length > MAX_USER_FIELD_CHARS) return null;
   return { id, name, kind: 'human' };
@@ -80,8 +80,7 @@ function readActor(req: IncomingMessage): Actor | null {
 
 function requireActor(req: IncomingMessage): Actor {
   const actor = readActor(req);
-  if (!actor)
-    throw new HttpError(401, 'Missing x-pinthread-user-id / x-pinthread-user-name headers');
+  if (!actor) throw new HttpError(401, 'Missing x-threads-user-id / x-threads-user-name headers');
   return actor;
 }
 
@@ -98,12 +97,11 @@ function requireAgentAuth(ctx: Ctx, req: IncomingMessage): void {
 }
 
 function readAgentActor(req: IncomingMessage, input: Record<string, unknown>): Actor {
-  const rawId = header(req, 'x-pinthread-agent-id') ?? input.agentId;
-  const rawName = header(req, 'x-pinthread-agent-name') ?? input.agentName;
+  const rawId = header(req, 'x-threads-agent-id') ?? input.agentId;
+  const rawName = header(req, 'x-threads-agent-name') ?? input.agentName;
   const id = typeof rawId === 'string' ? rawId.trim() : '';
   const name = typeof rawName === 'string' ? rawName.trim() : '';
-  if (!id || !name)
-    throw new HttpError(400, 'Missing x-pinthread-agent-id / x-pinthread-agent-name');
+  if (!id || !name) throw new HttpError(400, 'Missing x-threads-agent-id / x-threads-agent-name');
   if (id.length > MAX_AGENT_ID_CHARS || !AGENT_ID_PATTERN.test(id))
     throw new HttpError(
       400,
@@ -697,9 +695,9 @@ async function route(
 }
 
 function webhookFromEnv(): WebhookDispatcher | undefined {
-  const url = process.env.PINTHREAD_WEBHOOK_URL;
+  const url = process.env.THREADS_WEBHOOK_URL;
   if (!url) return undefined;
-  const secret = process.env.PINTHREAD_WEBHOOK_SECRET;
+  const secret = process.env.THREADS_WEBHOOK_SECRET;
   return createWebhookDispatcher({ url, ...(secret ? { secret } : {}) });
 }
 
@@ -709,7 +707,7 @@ export function createHandler(db: DatabaseSync, options: HandlerOptions = {}): R
   const origin = options.origin ?? '*';
   const ctx: Ctx = {
     db,
-    agentToken: options.agentToken ?? process.env.PINTHREAD_AGENT_TOKEN ?? '',
+    agentToken: options.agentToken ?? process.env.THREADS_AGENT_TOKEN ?? '',
     webhook: options.webhook ?? webhookFromEnv(),
     now: options.now ?? Date.now,
   };
@@ -719,7 +717,7 @@ export function createHandler(db: DatabaseSync, options: HandlerOptions = {}): R
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,DELETE,OPTIONS');
     res.setHeader(
       'Access-Control-Allow-Headers',
-      'content-type,x-pinthread-user-id,x-pinthread-user-name,authorization,x-pinthread-agent-id,x-pinthread-agent-name,idempotency-key',
+      'content-type,x-threads-user-id,x-threads-user-name,authorization,x-threads-agent-id,x-threads-agent-name,idempotency-key',
     );
     res.setHeader('Access-Control-Max-Age', '600');
     if (origin !== '*') res.setHeader('Vary', 'Origin');
@@ -755,7 +753,7 @@ export function createHandler(db: DatabaseSync, options: HandlerOptions = {}): R
         return;
       }
       console.error(
-        'pinthread-example-server: unhandled error',
+        'threads-example-server: unhandled error',
         error instanceof Error ? error.message : error,
       );
       send({ status: 500, json: { error: 'Internal server error' } });

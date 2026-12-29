@@ -2,20 +2,20 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png" />
-  <img alt="pinthread: Figma-style comment pins and threads for any React page" src=".github/assets/banner-light.png" width="860" />
+  <img alt="Threads: Figma-style comment pins and threads for any React page" src=".github/assets/banner-light.png" width="860" />
 </picture>
 
 <br />
 
-[![CI](https://github.com/VyacheslavTykhonchuk/pinthread/actions/workflows/ci.yml/badge.svg)](https://github.com/VyacheslavTykhonchuk/pinthread/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/tag/VyacheslavTykhonchuk/pinthread?label=release&color=5b73ff)](https://github.com/VyacheslavTykhonchuk/pinthread/tags)
+[![CI](https://github.com/VyacheslavTykhonchuk/threads/actions/workflows/ci.yml/badge.svg)](https://github.com/VyacheslavTykhonchuk/threads/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/tag/VyacheslavTykhonchuk/threads?label=release&color=5b73ff)](https://github.com/VyacheslavTykhonchuk/threads/tags)
 [![Size](https://img.shields.io/badge/gzip-~29%20kB-5b73ff)](#install)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
 ![React](https://img.shields.io/badge/React-18%2B-61dafb)
 
 **Click anywhere on your app, drop a numbered pin, talk in a thread, resolve it.**
-No SaaS, no account, no tracking. pinthread is only the UI layer: you bring the storage.
+No SaaS, no account, no tracking. Threads is only the UI layer: you bring the storage.
 
 </div>
 
@@ -37,10 +37,10 @@ No SaaS, no account, no tracking. pinthread is only the UI layer: you bring the 
 
 ## Install
 
-pinthread is not on npm yet. Install it from GitHub and pin a tag or commit:
+Threads is not on npm yet. Install it from GitHub and pin a tag or commit:
 
 ```bash
-pnpm add github:VyacheslavTykhonchuk/pinthread#<tag-or-sha>
+pnpm add github:VyacheslavTykhonchuk/threads#<tag-or-sha>
 ```
 
 Requires React 18 or newer.
@@ -48,7 +48,7 @@ Requires React 18 or newer.
 ## Quick start
 
 ```tsx
-import { PinThreadLayer, createRestAdapter } from 'pinthread';
+import { ThreadsLayer, createRestAdapter } from 'threads-comments';
 
 const storage = createRestAdapter({ baseUrl: '/api/comments' });
 const identity = { getUser: () => ({ id: 'u1', name: 'Ada Lovelace' }) }; // null = read-only viewer
@@ -57,7 +57,7 @@ export function App() {
   return (
     <>
       <YourApp />
-      <PinThreadLayer pageKey={location.pathname} storage={storage} identity={identity} />
+      <ThreadsLayer pageKey={location.pathname} storage={storage} identity={identity} />
     </>
   );
 }
@@ -70,16 +70,16 @@ Mount it once. Changing `pageKey` loads that page's threads (a route, or any key
 The layer uses the DOM, so mount it from a client component:
 
 ```tsx
-// app/pinthread.tsx
+// app/threads.tsx
 'use client';
 import { usePathname } from 'next/navigation';
-import { PinThreadLayer, createRestAdapter } from 'pinthread';
+import { ThreadsLayer, createRestAdapter } from 'threads-comments';
 
 const storage = createRestAdapter({ baseUrl: '/api/comments' });
 
 export function Comments({ user }: { user: { id: string; name: string } | null }) {
   const pathname = usePathname();
-  return <PinThreadLayer pageKey={pathname} storage={storage} identity={{ getUser: () => user }} />;
+  return <ThreadsLayer pageKey={pathname} storage={storage} identity={{ getUser: () => user }} />;
 }
 ```
 
@@ -87,15 +87,15 @@ Render `<Comments user={…} />` once in your root layout, with the user from yo
 
 ### Without a React app
 
-pinthread is a React component, but it mounts anywhere. For a page that is not built with React:
+Threads is a React component, but it mounts anywhere. For a page that is not built with React:
 
 ```js
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { PinThreadLayer, createRestAdapter } from 'pinthread';
+import { ThreadsLayer, createRestAdapter } from 'threads-comments';
 
 createRoot(document.body.appendChild(document.createElement('div'))).render(
-  createElement(PinThreadLayer, {
+  createElement(ThreadsLayer, {
     pageKey: location.pathname,
     storage: createRestAdapter({ baseUrl: '/api/comments' }),
     identity: { getUser: () => ({ id: 'u1', name: 'Ada' }) },
@@ -105,29 +105,29 @@ createRoot(document.body.appendChild(document.createElement('div'))).render(
 
 ## API
 
-### `<PinThreadLayer />` props
+### `<ThreadsLayer />` props
 
-| Prop               | Default                                       | Notes                                                                                       |
-| ------------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `pageKey`          | required                                      | Which page the threads belong to.                                                           |
-| `storage`          | required                                      | A `StorageAdapter`.                                                                         |
-| `identity`         | required                                      | An `IdentityAdapter`. `getUser()` may return `null` for read-only.                          |
-| `onEvent`          | none                                          | `(event, { actor }) => void \| Promise<void>`, after a successful change.                   |
-| `onError`          | none                                          | `(error, { action }) => void` for load, save and `onEvent` failures.                        |
-| `pollInterval`     | `15000`                                       | ms between refreshes; `0` disables. Paused while the tab is hidden.                         |
-| `commentChord`     | `Mod+Shift+C`                                 | Toggles comment mode (Cmd on macOS, Ctrl elsewhere). Never fires while typing in a field.   |
-| `cycleChord`       | `Mod+Shift+.`                                 | Cycles the control: full, minimised, hidden.                                                |
-| `dockStorageKey`   | `pinthread:dock`                              | localStorage key for the control's mode and position. Add the user id to remember per user. |
-| `anchorAttributes` | `data-pinthread-id, data-testid, data-cy, id` | Attributes that identify an element across deploys, tried in order.                         |
-| `route`, `app`     | none                                          | Route template and `{ name, env, version, commit }`, recorded in each thread's context.     |
-| `scrubber`         | built-in                                      | Replace the PII scrubber (`createScrubber({ patterns })`).                                  |
-| `extendContext`    | none                                          | `(element, context) => Partial<ThreadContext>` to add your own fields.                      |
-| `aiLoop`           | `false`                                       | Show the AI loop UI (fix-ready card, "Context for AI" chip, Fix ready filter).              |
-| `theme`            | `auto`                                        | `light`, `dark` or `auto` (follows the OS).                                                 |
-| `accent`           | built-in                                      | Accent color.                                                                               |
-| `renderFooter`     | none                                          | Extra line under a thread (a tracker link, for example).                                    |
-| `renderSettings`   | none                                          | Extra content in the control's settings panel.                                              |
-| `enabled`          | `true`                                        | When `false` nothing runs: no storage call, no listeners (feature flags).                   |
+| Prop               | Default                                     | Notes                                                                                       |
+| ------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `pageKey`          | required                                    | Which page the threads belong to.                                                           |
+| `storage`          | required                                    | A `StorageAdapter`.                                                                         |
+| `identity`         | required                                    | An `IdentityAdapter`. `getUser()` may return `null` for read-only.                          |
+| `onEvent`          | none                                        | `(event, { actor }) => void \| Promise<void>`, after a successful change.                   |
+| `onError`          | none                                        | `(error, { action }) => void` for load, save and `onEvent` failures.                        |
+| `pollInterval`     | `15000`                                     | ms between refreshes; `0` disables. Paused while the tab is hidden.                         |
+| `commentChord`     | `Mod+Shift+C`                               | Toggles comment mode (Cmd on macOS, Ctrl elsewhere). Never fires while typing in a field.   |
+| `cycleChord`       | `Mod+Shift+.`                               | Cycles the control: full, minimised, hidden.                                                |
+| `dockStorageKey`   | `threads:dock`                              | localStorage key for the control's mode and position. Add the user id to remember per user. |
+| `anchorAttributes` | `data-threads-id, data-testid, data-cy, id` | Attributes that identify an element across deploys, tried in order.                         |
+| `route`, `app`     | none                                        | Route template and `{ name, env, version, commit }`, recorded in each thread's context.     |
+| `scrubber`         | built-in                                    | Replace the PII scrubber (`createScrubber({ patterns })`).                                  |
+| `extendContext`    | none                                        | `(element, context) => Partial<ThreadContext>` to add your own fields.                      |
+| `aiLoop`           | `false`                                     | Show the AI loop UI (fix-ready card, "Context for AI" chip, Fix ready filter).              |
+| `theme`            | `auto`                                      | `light`, `dark` or `auto` (follows the OS).                                                 |
+| `accent`           | built-in                                    | Accent color.                                                                               |
+| `renderFooter`     | none                                        | Extra line under a thread (a tracker link, for example).                                    |
+| `renderSettings`   | none                                        | Extra content in the control's settings panel.                                              |
+| `enabled`          | `true`                                      | When `false` nothing runs: no storage call, no listeners (feature flags).                   |
 
 ### Other exports
 
@@ -158,7 +158,7 @@ Errors: any non-2xx with `{ "error": "message" }`; the message is shown in the U
 
 ```bash
 pnpm install
-pnpm --filter pinthread-example-server start
+pnpm --filter threads-example-server start
 ```
 
 ## Theming
@@ -172,7 +172,7 @@ pnpm --filter pinthread-example-server start
 Selectors never use class names. Give important elements a stable attribute and pins will find them again after refactors:
 
 ```html
-<section data-pinthread-id="pricing-table">…</section>
+<section data-threads-id="pricing-table">…</section>
 ```
 
 `data-testid` and `id` work too. Without an attribute the selector falls back to a short tag path (`main > section:nth-of-type(2) > …`), which survives re-renders but not restructuring. Pins that can no longer be resolved are listed under **Detached**, not silently dropped.
@@ -187,7 +187,7 @@ Each thread stores a machine-readable `context` next to the comment: page URL (q
 
 ## Humans comment, AI works (optional)
 
-With `aiLoop` on, threads follow `open → claimed → in progress → fix ready → resolved`. Agents claim a thread, work, and report a fix with a PR link, commit and deploy; **only a human resolves** ("Looks good, resolve", or Reopen with a reply). Agent replies carry an AI badge. The reference server exposes this as an agent API (`/agent/*`, bearer token, idempotent) plus HMAC-signed webhooks, and [`packages/mcp`](packages/mcp) (`pinthread-mcp`) exposes the same tools to MCP clients such as Claude Code. Without `aiLoop`, statuses stay open / resolved and none of this UI is shown.
+With `aiLoop` on, threads follow `open → claimed → in progress → fix ready → resolved`. Agents claim a thread, work, and report a fix with a PR link, commit and deploy; **only a human resolves** ("Looks good, resolve", or Reopen with a reply). Agent replies carry an AI badge. The reference server exposes this as an agent API (`/agent/*`, bearer token, idempotent) plus HMAC-signed webhooks, and [`packages/mcp`](packages/mcp) (`threads-comments-mcp`) exposes the same tools to MCP clients such as Claude Code. Without `aiLoop`, statuses stay open / resolved and none of this UI is shown.
 
 ## Browser support
 

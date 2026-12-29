@@ -1,6 +1,6 @@
 import type { AgentStatus, PinArtifact, PinComment, PinThread, ThreadStatus } from './types.js';
 
-export interface PinthreadClientOptions {
+export interface ThreadsClientOptions {
   readonly baseUrl: string;
   readonly token: string;
   readonly agentId: string;
@@ -21,7 +21,7 @@ export interface SetStatusParams {
   readonly note?: string;
 }
 
-export interface PinthreadClient {
+export interface ThreadsClient {
   listThreads(params?: ListThreadsParams): Promise<readonly PinThread[]>;
   getThread(threadId: string): Promise<PinThread>;
   claimThread(threadId: string): Promise<PinThread>;
@@ -29,13 +29,13 @@ export interface PinthreadClient {
   setStatus(threadId: string, params: SetStatusParams): Promise<PinThread>;
 }
 
-/** An error response from the pinthread server (or a network failure, with `status` 0). */
-export class PinthreadApiError extends Error {
+/** An error response from the threads server (or a network failure, with `status` 0). */
+export class ThreadsApiError extends Error {
   readonly status: number;
 
   constructor(status: number, message: string) {
     super(message);
-    this.name = 'PinthreadApiError';
+    this.name = 'ThreadsApiError';
     this.status = status;
   }
 }
@@ -54,7 +54,7 @@ async function readError(response: Response): Promise<string> {
   return text.slice(0, 300) || response.statusText || 'request failed';
 }
 
-export function createPinthreadClient(options: PinthreadClientOptions): PinthreadClient {
+export function createThreadsClient(options: ThreadsClientOptions): ThreadsClient {
   const doFetch = options.fetch ?? globalThis.fetch;
   const root = options.baseUrl.replace(/\/+$/, '');
 
@@ -65,8 +65,8 @@ export function createPinthreadClient(options: PinthreadClientOptions): Pinthrea
   ): Promise<T> {
     const headers: Record<string, string> = {
       Authorization: `Bearer ${options.token}`,
-      'x-pinthread-agent-id': options.agentId,
-      'x-pinthread-agent-name': options.agentName,
+      'x-threads-agent-id': options.agentId,
+      'x-threads-agent-name': options.agentName,
       Accept: 'application/json',
       ...init.headers,
     };
@@ -80,9 +80,9 @@ export function createPinthreadClient(options: PinthreadClientOptions): Pinthrea
       response = await doFetch(`${root}/agent${path}`, requestInit);
     } catch (cause) {
       const reason = cause instanceof Error ? cause.message : String(cause);
-      throw new PinthreadApiError(0, `Could not reach the pinthread server at ${root}: ${reason}`);
+      throw new ThreadsApiError(0, `Could not reach the threads server at ${root}: ${reason}`);
     }
-    if (!response.ok) throw new PinthreadApiError(response.status, await readError(response));
+    if (!response.ok) throw new ThreadsApiError(response.status, await readError(response));
     return (await response.json()) as T;
   }
 

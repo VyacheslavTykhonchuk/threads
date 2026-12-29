@@ -1,7 +1,7 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { vi } from 'vitest';
-import { createPinthreadClient } from '../src/client.js';
+import { createThreadsClient } from '../src/client.js';
 import { createServer } from '../src/server.js';
 import type { PinThread } from '../src/types.js';
 
@@ -60,7 +60,7 @@ export async function connect(respond: FakeResponse | ((url: string) => FakeResp
       headers: { 'Content-Type': 'application/json' },
     });
   });
-  const client = createPinthreadClient({
+  const client = createThreadsClient({
     baseUrl: `${BASE}/`,
     token: 'secret-token',
     agentId: 'agent-1',

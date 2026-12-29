@@ -1,7 +1,7 @@
 {
-  "name": "pinthread-mcp",
+  "name": "threads-comments-mcp",
   "version": "0.1.0",
-  "description": "MCP server that lets AI agents read and work on pinthread comment threads.",
+  "description": "MCP server that lets AI agents read and work on Threads comment threads.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -13,7 +13,7 @@
     }
   },
   "bin": {
-    "pinthread-mcp": "./dist/cli.js"
+    "threads-comments-mcp": "./dist/cli.js"
   },
   "files": [
     "dist",

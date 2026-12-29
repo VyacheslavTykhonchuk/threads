@@ -10,7 +10,7 @@ const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof
 
 describe('schema migration', () => {
   it('upgrades a database created with the old two-status schema, keeping data', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'pinthread-mig-'));
+    const dir = mkdtempSync(join(tmpdir(), 'threads-mig-'));
     const file = join(dir, 'old.db');
     try {
       const old = new DatabaseSync(file);

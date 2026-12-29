@@ -1,5 +1,5 @@
 /**
- * Wire types of the pinthread agent REST API. Mirrors the shared pinthread data model; kept local so this package
+ * Wire types of the threads agent REST API. Mirrors the shared threads data model; kept local so this package
  * has no dependency on the UI library.
  */
 

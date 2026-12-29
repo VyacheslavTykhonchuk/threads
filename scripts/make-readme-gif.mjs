@@ -8,7 +8,7 @@ import { join } from 'node:path';
 const require = createRequire(`${process.env.PLAYWRIGHT_DIR ?? process.cwd()}/package.json`);
 const { chromium } = require('playwright');
 const URL_BASE = process.env.DEMO_URL ?? 'http://localhost:8765/index.html';
-const tmp = mkdtempSync(join(tmpdir(), 'pinthread-gif-'));
+const tmp = mkdtempSync(join(tmpdir(), 'threads-gif-'));
 const browser = await chromium.launch();
 const ctx = await browser.newContext({
   viewport: { width: 1100, height: 620 },

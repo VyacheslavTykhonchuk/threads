@@ -1,27 +1,27 @@
-# pinthread example server
+# Threads example server
 
-A small reference backend for [pinthread](../../README.md): plain `node:http` plus the built-in `node:sqlite`. No framework, no runtime dependencies. Requires Node >= 22.18 (runs the TypeScript sources directly) or >= 22.5 with a TypeScript runner.
+A small reference backend for [threads](../../README.md): plain `node:http` plus the built-in `node:sqlite`. No framework, no runtime dependencies. Requires Node >= 22.18 (runs the TypeScript sources directly) or >= 22.5 with a TypeScript runner.
 
-> **DEMO ONLY: identity.** The acting user is read from the request headers `x-pinthread-user-id` and `x-pinthread-user-name`. Anyone can send any value, so anyone can impersonate anyone. Replace `readActor` in `src/handler.ts` with real authentication (session cookie, JWT, ...) before exposing this server beyond your machine. Also set `PINTHREAD_ORIGIN` to your real origin instead of the default `*`.
+> **DEMO ONLY: identity.** The acting user is read from the request headers `x-threads-user-id` and `x-threads-user-name`. Anyone can send any value, so anyone can impersonate anyone. Replace `readActor` in `src/handler.ts` with real authentication (session cookie, JWT, ...) before exposing this server beyond your machine. Also set `THREADS_ORIGIN` to your real origin instead of the default `*`.
 
 ## Run
 
 ```sh
 pnpm install
-pnpm --filter pinthread-example-server start
+pnpm --filter threads-example-server start
 ```
 
-| Env                        | Default               | Meaning                                                     |
-| -------------------------- | --------------------- | ----------------------------------------------------------- |
-| `PORT`                     | `8787`                | Listen port                                                 |
-| `PINTHREAD_DB`             | `./data/pinthread.db` | SQLite file (directory is created)                          |
-| `PINTHREAD_ORIGIN`         | `*`                   | `Access-Control-Allow-Origin` value                         |
-| `PINTHREAD_PREFIX`         | none                  | Route prefix, e.g. `/api/pinthread`                         |
-| `PINTHREAD_AGENT_TOKEN`    | unset                 | Bearer token for `/agent`. Unset: the agent API answers 404 |
-| `PINTHREAD_WEBHOOK_URL`    | unset                 | Webhook sink (http/https). Unset: no webhooks               |
-| `PINTHREAD_WEBHOOK_SECRET` | unset                 | Optional HMAC secret for webhook signatures                 |
+| Env                      | Default             | Meaning                                                     |
+| ------------------------ | ------------------- | ----------------------------------------------------------- |
+| `PORT`                   | `8787`              | Listen port                                                 |
+| `THREADS_DB`             | `./data/threads.db` | SQLite file (directory is created)                          |
+| `THREADS_ORIGIN`         | `*`                 | `Access-Control-Allow-Origin` value                         |
+| `THREADS_PREFIX`         | none                | Route prefix, e.g. `/api/threads`                           |
+| `THREADS_AGENT_TOKEN`    | unset               | Bearer token for `/agent`. Unset: the agent API answers 404 |
+| `THREADS_WEBHOOK_URL`    | unset               | Webhook sink (http/https). Unset: no webhooks               |
+| `THREADS_WEBHOOK_SECRET` | unset               | Optional HMAC secret for webhook signatures                 |
 
-Tests: `pnpm --filter pinthread-example-server test` (in-memory database). Typecheck: `... typecheck`.
+Tests: `pnpm --filter threads-example-server test` (in-memory database). Typecheck: `... typecheck`.
 
 ## Routes
 
@@ -49,7 +49,7 @@ Limits: JSON body 64 KB, comment body 1..4000 characters (trimmed), `pageKey` up
 
 ## Agent API
 
-For AI agents that work on comments. Everything lives under `/agent` and needs `Authorization: Bearer <PINTHREAD_AGENT_TOKEN>` (compared in constant time; 401 otherwise; 404 when the env var is unset). The agent identifies itself with the headers `x-pinthread-agent-id` (`[A-Za-z0-9._:-]`, max 64) and `x-pinthread-agent-name` (max 80), or `agentId` / `agentName` in the JSON body. Both are required on POST. Such users have `kind: 'agent'`. Treat the token like a password; one shared token means the agent id is self-declared, so use one token per trusted agent fleet.
+For AI agents that work on comments. Everything lives under `/agent` and needs `Authorization: Bearer <THREADS_AGENT_TOKEN>` (compared in constant time; 401 otherwise; 404 when the env var is unset). The agent identifies itself with the headers `x-threads-agent-id` (`[A-Za-z0-9._:-]`, max 64) and `x-threads-agent-name` (max 80), or `agentId` / `agentName` in the JSON body. Both are required on POST. Such users have `kind: 'agent'`. Treat the token like a password; one shared token means the agent id is self-declared, so use one token per trusted agent fleet.
 
 | Route                                                            | Result                                                                                                                                                                               |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -63,7 +63,7 @@ Status rules: only the claiming agent may move a thread (403 otherwise; an uncla
 
 ## Webhooks
 
-Set `PINTHREAD_WEBHOOK_URL` (and optionally `PINTHREAD_WEBHOOK_SECRET`). On `thread.created`, `comment.added` and `thread.status_changed` the server POSTs `{ event, thread, comment?, from?, to?, actor, at }` with the header `x-pinthread-event`. With a secret, `x-pinthread-signature: sha256=<hex HMAC-SHA256 of the raw request body>` is added; verify it over the raw bytes in constant time. Delivery is fire-and-forget from an in-process queue: 5 s timeout per attempt, 3 retries with exponential backoff (500 ms, 1 s, 2 s), redirects are not followed, failures are logged and never affect the API request. The queue is in memory, so events are lost on restart; use a real queue if you need guarantees.
+Set `THREADS_WEBHOOK_URL` (and optionally `THREADS_WEBHOOK_SECRET`). On `thread.created`, `comment.added` and `thread.status_changed` the server POSTs `{ event, thread, comment?, from?, to?, actor, at }` with the header `x-threads-event`. With a secret, `x-threads-signature: sha256=<hex HMAC-SHA256 of the raw request body>` is added; verify it over the raw bytes in constant time. Delivery is fire-and-forget from an in-process queue: 5 s timeout per attempt, 3 retries with exponential backoff (500 ms, 1 s, 2 s), redirects are not followed, failures are logged and never affect the API request. The queue is in memory, so events are lost on restart; use a real queue if you need guarantees.
 
 SSRF caution: the URL is operator-set configuration, not user input, and only `http:` / `https:` are accepted. Do not let end users choose it, and prefer an egress allow-list so a misconfigured URL cannot reach internal services or cloud metadata endpoints. `createWebhookDispatcher` (in `src/webhook.ts`) takes injectable `fetch` and `timers` for tests.
 
