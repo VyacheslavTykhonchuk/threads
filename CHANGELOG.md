@@ -1,6 +1,12 @@
 # Changelog
 
-All notable changes to pinthread. Versions follow semver; the library is pre-1.0, so minor versions may change APIs.
+All notable changes to Threads. Versions follow semver; the library is pre-1.0, so minor versions may change APIs.
+
+## 0.3.0
+
+- **Renamed: pinthread is now Threads** (package `threads-comments`, repo `VyacheslavTykhonchuk/threads`, MCP server `threads-comments-mcp`). GitHub redirects the old repo URL.
+- Breaking: `PinThreadLayer` is now `ThreadsLayer` (the old name stays as a deprecated alias), env vars `PINTHREAD_*` are now `THREADS_*`, the default dock storage key is `threads:dock`, and the webhook headers and DOM attributes use the `threads-` prefix.
+- New: **Copy for agent**, `threadToAgentPrompt(thread)`, a paste-ready prompt for a coding agent (thread menu and context block).
 
 ## 0.2.6
 
@@ -24,7 +30,7 @@ All notable changes to pinthread. Versions follow semver; the library is pre-1.0
 
 ## 0.2.0
 
-- Context capture with a PII scrubber, optional AI-loop statuses, agent API and webhooks, `pinthread-mcp`, floating control with chords, optimistic updates, light and dark themes.
+- Context capture with a PII scrubber, optional AI-loop statuses, agent API and webhooks, `threads-comments-mcp`, floating control with chords, optimistic updates, light and dark themes.
 
 ## 0.1.0
 

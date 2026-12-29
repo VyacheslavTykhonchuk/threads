@@ -1,5 +1,5 @@
 /**
- * pinthread data model and adapter contracts. Everything the UI needs from the outside world goes through
+ * threads data model and adapter contracts. Everything the UI needs from the outside world goes through
  * these interfaces: where threads live (StorageAdapter), who the viewer is (IdentityAdapter), and what happens
  * after something changed (onEvent). Humans leave comments; AI agents can claim a thread, work on it and report a
  * fix; only a human resolves.
@@ -192,7 +192,7 @@ export type PinEventHandler = (
   context: { readonly actor: PinUser },
 ) => void | Promise<void>;
 
-/** What the host app tells pinthread about itself; ends up in `ThreadContext.app`. */
+/** What the host app tells threads about itself; ends up in `ThreadContext.app`. */
 export interface AppInfo {
   readonly name?: string;
   readonly env?: string;

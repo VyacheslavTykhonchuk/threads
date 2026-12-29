@@ -51,8 +51,8 @@ describe('webhook dispatcher', () => {
     expect(calls).toHaveLength(1);
     const headers = calls[0]?.init.headers as Record<string, string>;
     const raw = calls[0]?.init.body as string;
-    expect(headers['x-pinthread-event']).toBe('thread.created');
-    expect(headers['x-pinthread-signature']).toBe(
+    expect(headers['x-threads-event']).toBe('thread.created');
+    expect(headers['x-threads-signature']).toBe(
       `sha256=${createHmac('sha256', 's3cret').update(raw).digest('hex')}`,
     );
     expect(JSON.parse(raw)).toEqual(PAYLOAD);
@@ -69,7 +69,7 @@ describe('webhook dispatcher', () => {
     });
     hook.dispatch(PAYLOAD);
     await hook.idle();
-    expect(seen['x-pinthread-signature']).toBeUndefined();
+    expect(seen['x-threads-signature']).toBeUndefined();
   });
 
   it('retries 3 times with exponential backoff, then gives up quietly', async () => {
@@ -147,7 +147,7 @@ describe('webhook wiring', () => {
       fetch: (async (_u: string, init: RequestInit) => {
         const headers = init.headers as Record<string, string>;
         sent.push({
-          event: headers['x-pinthread-event'] ?? '',
+          event: headers['x-threads-event'] ?? '',
           body: JSON.parse(init.body as string),
         });
         throw new Error('sink down');
@@ -161,14 +161,14 @@ describe('webhook wiring', () => {
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
     const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
     const user = {
-      'x-pinthread-user-id': 'u1',
-      'x-pinthread-user-name': 'U',
+      'x-threads-user-id': 'u1',
+      'x-threads-user-name': 'U',
       'content-type': 'application/json',
     };
     const agent = {
       authorization: 'Bearer t',
-      'x-pinthread-agent-id': 'a1',
-      'x-pinthread-agent-name': 'A',
+      'x-threads-agent-id': 'a1',
+      'x-threads-agent-name': 'A',
       'content-type': 'application/json',
     };
     try {

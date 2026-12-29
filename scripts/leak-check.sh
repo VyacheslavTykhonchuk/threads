@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run before every push (the pre-push hook calls it). Fails on:
-#  1. any term of a PRIVATE denylist kept OUTSIDE this repo (default ~/.config/pinthread/denylist, regex per line, case-insensitive),
+#  1. any term of a PRIVATE denylist kept OUTSIDE this repo (default ~/.config/threads/denylist, regex per line, case-insensitive),
 #     searched in the working tree AND the whole git history;
 #  2. gitleaks findings (secrets) in the history;
 #  3. commit authors/committers that are not a noreply address.
@@ -9,19 +9,19 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 fail=0
-DENY="${PINTHREAD_DENYLIST:-$HOME/.config/pinthread/denylist}"
+DENY="${THREADS_DENYLIST:-$HOME/.config/threads/denylist}"
 if [ -f "$DENY" ]; then
   pattern="$(grep -v '^\s*$' "$DENY" | paste -sd'|' -)"
-  if git grep -nIiE "$pattern" -- . ':!pnpm-lock.yaml' >/tmp/.pinthread-leak 2>/dev/null; then
-    echo "LEAK: denylist term in the working tree:"; head -5 /tmp/.pinthread-leak; fail=1
+  if git grep -nIiE "$pattern" -- . ':!pnpm-lock.yaml' >/tmp/.threads-leak 2>/dev/null; then
+    echo "LEAK: denylist term in the working tree:"; head -5 /tmp/.threads-leak; fail=1
   fi
-  base="$(cat "${PINTHREAD_HISTORY_BASELINE:-$HOME/.config/pinthread/history-baseline}" 2>/dev/null || true)"
+  base="$(cat "${THREADS_HISTORY_BASELINE:-$HOME/.config/threads/history-baseline}" 2>/dev/null || true)"
   range="--all"
   [ -n "$base" ] && range="$base..HEAD"
-  if git log -p $range | grep -E '^\+[^+]' | grep -iE "$pattern" | grep -v '^[-+ ]*$' >/tmp/.pinthread-leak 2>/dev/null; then
-    echo "LEAK: denylist term in the git history:"; head -5 /tmp/.pinthread-leak; fail=1
+  if git log -p $range | grep -E '^\+[^+]' | grep -iE "$pattern" | grep -v '^[-+ ]*$' >/tmp/.threads-leak 2>/dev/null; then
+    echo "LEAK: denylist term in the git history:"; head -5 /tmp/.threads-leak; fail=1
   fi
-  rm -f /tmp/.pinthread-leak
+  rm -f /tmp/.threads-leak
 else
   echo "note: no denylist at $DENY, skipping the term check"
 fi

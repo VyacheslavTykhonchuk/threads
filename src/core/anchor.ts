@@ -1,16 +1,16 @@
 import type { PinAnchor } from './types';
 
 export interface AnchorOptions {
-  /** Attributes that identify an element across deploys, tried in order. Default: data-pinthread-id, data-testid, data-cy, id. */
+  /** Attributes that identify an element across deploys, tried in order. Default: data-threads-id, data-testid, data-cy, id. */
   readonly anchorAttributes?: readonly string[];
-  /** Elements inside this root are never anchored (the pinthread UI itself). */
+  /** Elements inside this root are never anchored (the threads UI itself). */
   readonly ignoreRoot?: Element | null;
   /** Max path segments when no identifying attribute is found. Default 8. */
   readonly maxDepth?: number;
 }
 
 export const DEFAULT_ANCHOR_ATTRIBUTES: readonly string[] = [
-  'data-pinthread-id',
+  'data-threads-id',
   'data-testid',
   'data-cy',
   'id',
@@ -107,11 +107,11 @@ export interface PinPosition {
 }
 
 /**
- * Document-space origin of the pinthread root (it is absolutely positioned at the body's origin). Measuring against it,
+ * Document-space origin of the threads root (it is absolutely positioned at the body's origin). Measuring against it,
  * not against window scroll, keeps pins right when a modal library freezes the page (body position:fixed + negative top).
  */
 export function rootOrigin(doc: Document): { readonly x: number; readonly y: number } {
-  const root = doc.querySelector('[data-pinthread-root]');
+  const root = doc.querySelector('[data-threads-root]');
   const win = doc.defaultView;
   if (root) {
     const rect = root.getBoundingClientRect();

@@ -5,13 +5,13 @@ import { openDb } from '../src/db.ts';
 import { createHandler } from '../src/handler.ts';
 
 const TOKEN = 'test-agent-token';
-const ALICE = { 'x-pinthread-user-id': 'u-alice', 'x-pinthread-user-name': 'Alice' };
+const ALICE = { 'x-threads-user-id': 'u-alice', 'x-threads-user-name': 'Alice' };
 const BOT1 = {
   authorization: `Bearer ${TOKEN}`,
-  'x-pinthread-agent-id': 'bot-1',
-  'x-pinthread-agent-name': 'Bot One',
+  'x-threads-agent-id': 'bot-1',
+  'x-threads-agent-name': 'Bot One',
 };
-const BOT2 = { ...BOT1, 'x-pinthread-agent-id': 'bot-2', 'x-pinthread-agent-name': 'Bot Two' };
+const BOT2 = { ...BOT1, 'x-threads-agent-id': 'bot-2', 'x-threads-agent-name': 'Bot Two' };
 const ANCHOR = { selector: '#hero', offsetX: 0.5, offsetY: 0.25, pageX: 1, pageY: 2 };
 const CONTEXT = {
   pageUrl: 'https://app.example.test/quotes/7',
@@ -172,17 +172,17 @@ describe('agent API access', () => {
     const thread = await newThread();
     const noId = { authorization: `Bearer ${TOKEN}` };
     expect((await agentPost(thread.id, 'claim', noId)).status).toBe(400);
-    const badId = { ...BOT1, 'x-pinthread-agent-id': 'bad id!' };
+    const badId = { ...BOT1, 'x-threads-agent-id': 'bad id!' };
     expect((await agentPost(thread.id, 'claim', badId)).status).toBe(400);
-    const longId = { ...BOT1, 'x-pinthread-agent-id': 'a'.repeat(65) };
+    const longId = { ...BOT1, 'x-threads-agent-id': 'a'.repeat(65) };
     expect((await agentPost(thread.id, 'claim', longId)).status).toBe(400);
-    const longName = { ...BOT1, 'x-pinthread-agent-name': 'n'.repeat(81) };
+    const longName = { ...BOT1, 'x-threads-agent-name': 'n'.repeat(81) };
     expect((await agentPost(thread.id, 'claim', longName)).status).toBe(400);
   });
 
   it('is disabled with 404 when no token is configured', async () => {
-    const saved = process.env.PINTHREAD_AGENT_TOKEN;
-    delete process.env.PINTHREAD_AGENT_TOKEN;
+    const saved = process.env.THREADS_AGENT_TOKEN;
+    delete process.env.THREADS_AGENT_TOKEN;
     const off = createServer(createHandler(openDb(':memory:')));
     await new Promise<void>((resolve) => off.listen(0, '127.0.0.1', resolve));
     try {
@@ -190,7 +190,7 @@ describe('agent API access', () => {
       expect((await fetch(url, { headers: BOT1 })).status).toBe(404);
     } finally {
       await new Promise<void>((resolve) => off.close(() => resolve()));
-      if (saved !== undefined) process.env.PINTHREAD_AGENT_TOKEN = saved;
+      if (saved !== undefined) process.env.THREADS_AGENT_TOKEN = saved;
     }
   });
 
@@ -261,8 +261,8 @@ describe('claim', () => {
     const thread = await newThread();
     const bots = Array.from({ length: 8 }, (_, i) => ({
       ...BOT1,
-      'x-pinthread-agent-id': `racer-${i}`,
-      'x-pinthread-agent-name': `Racer ${i}`,
+      'x-threads-agent-id': `racer-${i}`,
+      'x-threads-agent-name': `Racer ${i}`,
     }));
     const results = await Promise.all(bots.map((b) => agentPost(thread.id, 'claim', b)));
     expect(results.filter((r) => r.status === 200)).toHaveLength(1);

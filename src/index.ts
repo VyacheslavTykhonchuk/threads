@@ -1,5 +1,7 @@
-export { PinThreadLayer } from './react/PinThreadLayer';
-export type { PinThreadLayerProps } from './react/PinThreadLayer';
+export { ThreadsLayer } from './react/ThreadsLayer';
+export type { ThreadsLayerProps } from './react/ThreadsLayer';
+/** @deprecated Renamed to `ThreadsLayer`. */
+export { ThreadsLayer as PinThreadLayer } from './react/ThreadsLayer';
 export { createRestAdapter, RestError } from './adapters/rest';
 export type { RestAdapterOptions } from './adapters/rest';
 export {
@@ -14,7 +16,13 @@ export { captureContext, readReactInfo } from './core/context';
 export type { CaptureOptions } from './core/context';
 export { createScrubber, defaultScrubber } from './core/scrub';
 export type { Scrubber, ScrubberOptions } from './core/scrub';
-export { threadToMarkdown, threadsToMarkdown, threadsToJson } from './core/export';
+export {
+  threadToMarkdown,
+  threadToAgentPrompt,
+  threadsToMarkdown,
+  threadsToJson,
+} from './core/export';
+export type { AgentPromptOptions } from './core/export';
 export {
   DEFAULT_COMMENT_CHORD,
   DEFAULT_CYCLE_CHORD,

@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { PinThreadLayer } from '../src';
+import { ThreadsLayer } from '../src';
 import type { PinComment, PinEvent, PinThread, PinUser, StorageAdapter } from '../src';
 
 const ada: PinUser = { id: 'ada', name: 'Ada Lovelace' };
@@ -94,7 +94,7 @@ const FULL = JSON.stringify({
 
 beforeEach(() => {
   window.localStorage.clear();
-  window.localStorage.setItem('pinthread:dock', FULL);
+  window.localStorage.setItem('threads:dock', FULL);
   document.body.innerHTML =
     '<main><div data-testid="price" id="price">Price</div><p id="other">Other</p></main>';
   rect(document.getElementById('price')!, { left: 100, top: 100, width: 200, height: 40 });
@@ -108,7 +108,7 @@ const setup = (
   const user = userEvent.setup();
   const identity = { getUser: () => (options.user === undefined ? ada : options.user) };
   const view = render(
-    <PinThreadLayer
+    <ThreadsLayer
       pageKey="/page"
       storage={storage}
       identity={identity}
@@ -120,7 +120,7 @@ const setup = (
   return { user, ...view };
 };
 
-describe('PinThreadLayer', () => {
+describe('ThreadsLayer', () => {
   it('loads the page threads and draws numbered pins on their elements', async () => {
     const storage = memoryStorage([thread('a', 1), thread('b', 2, { status: 'resolved' })]);
     setup(storage);
@@ -158,7 +158,7 @@ describe('PinThreadLayer', () => {
       const storage = memoryStorage([thread('t1', 1)]);
       const { user } = setup(storage);
       const pin = await screen.findByRole('button', { name: 'Open thread 1' });
-      const root = document.querySelector('[data-pinthread-root]')!;
+      const root = document.querySelector('[data-threads-root]')!;
       const seen: string[] = [];
       const host = (e: Event) => seen.push(e.type);
       for (const type of ['pointerdown', 'mousedown', 'focusin', 'wheel'])
@@ -180,7 +180,7 @@ describe('PinThreadLayer', () => {
     it('re-enables pointer events and strips aria-hidden/inert that a modal puts on body siblings', async () => {
       setup(memoryStorage());
       await screen.findByRole('toolbar', { name: 'Comments control' });
-      const root = document.querySelector('[data-pinthread-root]')!;
+      const root = document.querySelector('[data-threads-root]')!;
       root.setAttribute('aria-hidden', 'true');
       root.setAttribute('inert', '');
       await waitFor(() => {
@@ -344,7 +344,7 @@ describe('PinThreadLayer', () => {
     const errors: string[] = [];
     const user = userEvent.setup();
     render(
-      <PinThreadLayer
+      <ThreadsLayer
         pageKey="/page"
         storage={storage}
         identity={{ getUser: () => ada }}
@@ -371,7 +371,7 @@ describe('PinThreadLayer', () => {
     try {
       const storage = memoryStorage([thread('a', 1)]);
       render(
-        <PinThreadLayer
+        <ThreadsLayer
           pageKey="/page"
           storage={storage}
           identity={{ getUser: () => ada }}
@@ -393,7 +393,7 @@ describe('PinThreadLayer', () => {
     const storage = memoryStorage();
     const getUser = vi.fn(() => ada);
     render(
-      <PinThreadLayer pageKey="/page" storage={storage} identity={{ getUser }} enabled={false} />,
+      <ThreadsLayer pageKey="/page" storage={storage} identity={{ getUser }} enabled={false} />,
     );
     await act(async () => {
       await new Promise((r) => setTimeout(r, 20));
@@ -408,7 +408,7 @@ describe('PinThreadLayer', () => {
     const storage = memoryStorage();
     const user = userEvent.setup();
     render(
-      <PinThreadLayer
+      <ThreadsLayer
         pageKey="/page"
         storage={storage}
         identity={{ getUser: () => ada }}
@@ -560,7 +560,7 @@ describe('PinThreadLayer', () => {
 
   it('applies the theme attribute', async () => {
     render(
-      <PinThreadLayer
+      <ThreadsLayer
         pageKey="/page"
         storage={memoryStorage()}
         identity={{ getUser: () => ada }}

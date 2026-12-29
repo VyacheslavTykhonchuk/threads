@@ -53,7 +53,7 @@ import { usePositions } from './usePositions';
 import { useFit } from './useFit';
 import { useThreads } from './useThreads';
 
-export interface PinThreadLayerProps {
+export interface ThreadsLayerProps {
   /** Which page the threads belong to (for example the URL path). Changing it loads that page's threads. */
   readonly pageKey: string;
   readonly storage: StorageAdapter;
@@ -68,7 +68,7 @@ export interface PinThreadLayerProps {
   readonly commentChord?: string;
   /** Chord that cycles the control between full, minimised and hidden. Default `Mod+Shift+.`. */
   readonly cycleChord?: string;
-  /** Attributes that identify elements across deploys. Default: data-pinthread-id, data-testid, data-cy, id. */
+  /** Attributes that identify elements across deploys. Default: data-threads-id, data-testid, data-cy, id. */
   readonly anchorAttributes?: readonly string[];
   /** Render nothing when false (feature flag, allowlist). Default true. */
   readonly enabled?: boolean;
@@ -144,7 +144,7 @@ function DraftPopover({
 }
 
 /** The whole comment layer: pins on the page, comment mode, thread popover, side list and the floating control. Mount it once. */
-export function PinThreadLayer(props: PinThreadLayerProps) {
+export function ThreadsLayer(props: ThreadsLayerProps) {
   // Disabled means nothing runs: no storage call, no identity call, no listeners.
   if (props.enabled === false) return null;
   return <Layer {...props} />;
@@ -158,7 +158,7 @@ interface HoverTarget {
   readonly label: string;
 }
 
-/** Events that stop at the pinthread root so a host modal never treats our UI as an outside interaction. */
+/** Events that stop at the threads root so a host modal never treats our UI as an outside interaction. */
 const ISOLATED_EVENTS: readonly string[] = [
   'pointerdown',
   'mousedown',
@@ -194,7 +194,7 @@ interface Draft {
   readonly context: ThreadContext | null;
 }
 
-function Layer(props: PinThreadLayerProps) {
+function Layer(props: ThreadsLayerProps) {
   const {
     pageKey,
     storage,
@@ -254,7 +254,7 @@ function Layer(props: PinThreadLayerProps) {
     injectStyles(document);
     const el = document.createElement('div');
     el.className = 'pt-root';
-    el.setAttribute('data-pinthread-root', '');
+    el.setAttribute('data-threads-root', '');
     document.body.appendChild(el);
     setRootEl(el);
     // Modal libraries (Radix Dialog / Sheet, vaul, MUI) dismiss on a pointer or focus move "outside" their content, trap

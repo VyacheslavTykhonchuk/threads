@@ -103,9 +103,9 @@ describe('anchorFromPoint and pinPosition', () => {
 });
 
 describe('rootOrigin', () => {
-  it('measures against the pinthread root, so a frozen page (body fixed, negative top) still places pins right', () => {
+  it('measures against the threads root, so a frozen page (body fixed, negative top) still places pins right', () => {
     const root = document.createElement('div');
-    root.setAttribute('data-pinthread-root', '');
+    root.setAttribute('data-threads-root', '');
     document.body.appendChild(root);
     box(root, { left: 0, top: -300, width: 0, height: 0 });
     expect(rootOrigin(document)).toEqual({ x: 0, y: 300 });

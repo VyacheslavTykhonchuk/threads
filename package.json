@@ -1,16 +1,16 @@
 {
-  "name": "pinthread",
-  "version": "0.2.6",
+  "name": "threads-comments",
+  "version": "0.3.0",
   "description": "Figma-style comment pins and threads for any React page. Self-hosted: bring your own storage.",
   "license": "MIT",
   "author": "Vyacheslav Tykhonchuk",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/VyacheslavTykhonchuk/pinthread.git"
+    "url": "git+https://github.com/VyacheslavTykhonchuk/threads.git"
   },
-  "homepage": "https://github.com/VyacheslavTykhonchuk/pinthread#readme",
+  "homepage": "https://github.com/VyacheslavTykhonchuk/threads#readme",
   "bugs": {
-    "url": "https://github.com/VyacheslavTykhonchuk/pinthread/issues"
+    "url": "https://github.com/VyacheslavTykhonchuk/threads/issues"
   },
   "keywords": [
     "react",

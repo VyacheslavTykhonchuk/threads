@@ -10,7 +10,7 @@ labels: bug
 
 **Environment**
 
-- pinthread version / commit:
+- Threads version / commit:
 - React version:
 - Browser and OS:
 - Inside a modal or drawer? Which library:

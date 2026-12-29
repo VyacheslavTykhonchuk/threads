@@ -1,4 +1,4 @@
-# Contributing to pinthread
+# Contributing to Threads
 
 Thanks for helping. Bug reports, small fixes and focused features are welcome.
 

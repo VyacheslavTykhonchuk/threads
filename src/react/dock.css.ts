@@ -1,5 +1,5 @@
 /** CSS for the floating control. Same `pt-` prefix and CSS-variable approach as styles.ts (accent: `--pt-accent`). */
-export const DOCK_STYLE_ID = 'pinthread-dock-styles';
+export const DOCK_STYLE_ID = 'threads-dock-styles';
 
 export const DOCK_CSS = `
 .pt-dock{--pt-dock-bg:#16161d;--pt-dock-fg:#fff;--pt-dock-muted:rgba(255,255,255,.62);--pt-dock-hover:rgba(255,255,255,.12);

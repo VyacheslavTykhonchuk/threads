@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../src/config.js';
 
 const valid = {
-  PINTHREAD_URL: 'http://localhost:4000/',
-  PINTHREAD_AGENT_TOKEN: 'tok',
-  PINTHREAD_AGENT_ID: 'bot',
-  PINTHREAD_AGENT_NAME: 'Bot',
+  THREADS_URL: 'http://localhost:4000/',
+  THREADS_AGENT_TOKEN: 'tok',
+  THREADS_AGENT_ID: 'bot',
+  THREADS_AGENT_NAME: 'Bot',
 };
 
 describe('loadConfig', () => {
@@ -19,18 +19,18 @@ describe('loadConfig', () => {
   });
 
   it('names every missing variable', () => {
-    expect(() => loadConfig({ PINTHREAD_URL: 'http://x' })).toThrow(
-      /PINTHREAD_AGENT_TOKEN, PINTHREAD_AGENT_ID, PINTHREAD_AGENT_NAME/,
+    expect(() => loadConfig({ THREADS_URL: 'http://x' })).toThrow(
+      /THREADS_AGENT_TOKEN, THREADS_AGENT_ID, THREADS_AGENT_NAME/,
     );
   });
 
   it('treats blank values as missing', () => {
-    expect(() => loadConfig({ ...valid, PINTHREAD_AGENT_TOKEN: '  ' })).toThrow(
-      /PINTHREAD_AGENT_TOKEN/,
+    expect(() => loadConfig({ ...valid, THREADS_AGENT_TOKEN: '  ' })).toThrow(
+      /THREADS_AGENT_TOKEN/,
     );
   });
 
   it('rejects a URL without a scheme', () => {
-    expect(() => loadConfig({ ...valid, PINTHREAD_URL: 'localhost:4000' })).toThrow(/http/);
+    expect(() => loadConfig({ ...valid, THREADS_URL: 'localhost:4000' })).toThrow(/http/);
   });
 });

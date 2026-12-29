@@ -1,8 +1,8 @@
 {
-  "name": "pinthread-example-server",
+  "name": "threads-example-server",
   "version": "0.0.0",
   "private": true,
-  "description": "Reference REST + SQLite backend for pinthread. Demo identity only.",
+  "description": "Reference REST + SQLite backend for Threads. Demo identity only.",
   "license": "MIT",
   "type": "module",
   "engines": {

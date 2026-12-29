@@ -1,4 +1,4 @@
-// Browser proof that pinthread works inside a modal overlay (Radix Dialog: body pointer-events lock, focus trap, outside-click dismiss).
+// Browser proof that threads works inside a modal overlay (Radix Dialog: body pointer-events lock, focus trap, outside-click dismiss).
 // Serve examples/demo (python3 -m http.server 4717 -d examples/demo), then: node scripts/e2e-overlay.mjs [url]. Prints JSON.
 import { createRequire } from 'node:module';
 // Playwright is not a dependency of this repo: set PLAYWRIGHT_DIR to a folder that has it installed (or install it globally).
